@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Andrés Nájera | Identidad Narrativa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                black: '#0a0a0a',
+                dark: '#121212',
+                green: '#10b981', // Emerald 500
+                greenDim: 'rgba(16, 185, 129, 0.1)',
+                glass: 'rgba(255, 255, 255, 0.03)',
+                glassBorder: 'rgba(255, 255, 255, 0.08)',
+              }
+            },
+            animation: {
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'float': 'float 6s ease-in-out infinite',
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-20px)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Global Styles -->
+    <style>
+      body {
+        background-color: #050505;
+        color: #e4e4e7;
+      }
+      .glass-panel {
+        background: rgba(20, 20, 20, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .glass-card {
+        background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+      }
+      .glass-card:hover {
+        border-color: rgba(16, 185, 129, 0.3);
+        background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.05);
+      }
+      .text-gradient {
+        background: linear-gradient(to right, #fff, #a7f3d0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      /* Hide scrollbar for clean look */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0a0a0a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #10b981;
+      }
+    </style>
+
+    <!-- Import Map for Dependencies -->
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.330.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+
+    <!-- Babel for in-browser JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Application Script -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { ArrowDown, CheckCircle, XCircle, BarChart2, Shield, Zap, Target, Layers, Terminal, PieChart } from 'lucide-react';
+
+        // --- DATA ---
+        const ESSENCE = {
+          personality: [
+            {
+              title: "Autoridad de Trinchera",
+              desc: "Habla desde la experiencia real de haber sido el primer hire comercial en un unicornio (Jeeves) y escalarlo de $100k a $40M de ARR en tiempo récord."
+            },
+            {
+              title: "Ejecutor Incisivo",
+              desc: "Mantiene un enfoque obsesivo en la velocidad y la disciplina táctica."
+            },
+            {
+              title: "Mentor Comprometido",
+              desc: "Conecta desde la generosidad estratégica, impulsando el ecosistema a través del apoyo real a emprendedores latinoamericanos."
+            }
+          ],
+          voice: [
+            {
+              title: "Contextual",
+              desc: "Narra historias y retos específicos de la industria antes de bajar a la táctica, asegurando que el valor sea profundo y no superficial."
+            },
+            {
+              title: "Directo y Sin Filtros",
+              desc: "Prioriza la honestidad operativa y el feedback práctico sobre la cortesía diplomática."
+            },
+            {
+              title: "Liderazgo Técnico",
+              desc: "Utiliza con precisión los conceptos clave del ecosistema (GTM, Revenue, Pipeline, B2B SaaS) para conectar con el seniority de su audiencia."
+            }
+          ],
+          differentiator: "Es reconocido por otros CEOs como un referente total capaz de identificar estrategias accionables en sesiones de alto impacto. Su conocimiento proviene de operar en las etapas más críticas del crecimiento de startups (de Startup a Scaleup)."
+        };
+
+        const COMPARISON = [
+          {
+            no: 'No es un "Vendedor de Humo" ni un motivador que solo habla de "mentalidad ganadora" sin datos.',
+            si: 'Es un Revenue Operator. Entra en la operación, audita el funnel y aplica playbooks probados de $2B.'
+          },
+          {
+            no: 'No es teoría de libro de texto. No recita conceptos que no haya sudado en la trinchera.',
+            si: 'Es metodología accionable. Entrega insights, tips prácticos y feedback con "tarea" incluida para asegurar la ejecución.'
+          },
+          {
+            no: 'No es un consultor externo que se va tras el reporte.',
+            si: 'Es un aliado bajo presión. Entiende la soledad del founder y ayuda a identificar creencias limitantes que frenan el GTM.'
+          },
+          {
+            no: 'No es contenido superficial para la masa.',
+            si: 'Es contenido de alto seniority. Habla para C-levels y founders que ya facturan, tienen equipo y buscan escalabilidad de alto impacto.'
+          }
+        ];
+
+        const COMM_PILLARS = [
+          {
+            title: "REVENUE OPS",
+            subtitle: "(La Metodología)",
+            que: "El sistema táctico. Playbooks de GTM, optimización de métricas, estructuración de equipos comerciales y escalabilidad de $0 a $40M ARR.",
+            porque: "Valida la promesa de \"crecimiento sin quemar capital\" a través de sistemas repetibles.",
+            keywords: "GTM, Playbook, Pipeline, Escalar, Revenue, Previsibilidad."
+          },
+          {
+            title: "EL ECOSISTEMA",
+            subtitle: "(Validación & Social Proof)",
+            que: "La voz de terceros. Testimonios que lo definen como \"oro puro\", apariciones en podcasts líderes (500 LatAm, Startups Latam) y casos de éxito reales.",
+            porque: "Es el factor de confianza. Demuestra que Andrés es un referente validado por el ecosistema B2B en Latinoamérica.",
+            keywords: "Referente, Crack, Mentoría, Caso de Éxito, Validación."
+          },
+          {
+            title: "LA TRINCHERA",
+            subtitle: "(Ejecución y mentalidad)",
+            que: "Historias de \"vida real\", decisiones incómodas, fracasos y lecciones aprendidas operando bajo presión.",
+            porque: "Crea conexión emocional con el ICP (Founders bajo presión). Muestra a un Andrés que entiende el dolor real de operar una startup.",
+            keywords: "Ejecución, Runway, Presión, Decisión, Foco, Claridad."
+          }
+        ];
+
+        const DISTRIBUTION = [
+          {
+            title: "El Ecosistema",
+            role: "Autoridad",
+            percentage: 35,
+            reason: "Necesitamos que los \"cracks\" del ecosistema validen a Andrés. Los testimonios y podcasts son el \"seguro de confianza\" para el founder que aún no lo conoce."
+          },
+          {
+            title: "Revenue Ops",
+            role: "Autoridad",
+            percentage: 35,
+            reason: "Aquí demostramos el seniority. Al compartir los playbooks y el \"cómo\" técnico, Andrés se posiciona como el experto que resuelve el caos."
+          },
+          {
+            title: "La Trinchera",
+            role: "Reconocimiento",
+            percentage: 30,
+            reason: "Es el pilar de conexión humana. Al hablar de la presión, el runway y los retos reales, el algoritmo genera alcance y los founders se sienten identificados."
+          }
+        ];
+
+        const CLAIMS_AUTHORITY = [
+          "Previsibilidad de ingresos sin quema de capital: El sistema para escalar tu startup con rentabilidad real.",
+          "De la incertidumbre del embudo a la claridad comercial: Optimiza tu ejecución cuando el margen de error es mínimo.",
+          "Sistemas de ventas repetibles para fundadores bajo presión: Transforma el caos operativo en una máquina de ingresos.",
+          "Escalabilidad comercial de alto impacto: Estrategias probadas para acelerar el cierre de contratos y asegurar el crecimiento."
+        ];
+
+        const CLAIMS_POSITIONING = [
+          "Menos teoría estratégica, más ejecución quirúrgica: El fin de la dependencia de la suerte en tu proceso de ventas.",
+          "Optimización del pipeline para CEOs y directivos: Claridad operativa en los escenarios comerciales más críticos.",
+          "El estándar de oro en Go-to-Market para B2B: Sistemas diseñados para acortar ciclos de venta y maximizar el valor de tu red.",
+          "Ingresos predecibles. Ejecución probada. Crecimiento sostenible."
+        ];
+
+        const CONTENT_TABLE = [
+          { pilar: "REVENUE OPS", rol: "Educar", contenido: "Master Class", formatos: "Extractos, Post escritos, Story", dias: "Lunes, Jueves, Viernes", objetivo: "Autoridad" },
+          { pilar: "REVENUE OPS", rol: "Autoridad", contenido: "Podcast otros", formatos: "Extractos, Quotes, Story", dias: "Martes, Miércoles, Domingo", objetivo: "Autoridad" },
+          { pilar: "EL ECOSISTEMA", rol: "Validación", contenido: "Testimonios", formatos: "Extractos, Story", dias: "Lunes, Jueves", objetivo: "Reconocimiento" },
+          { pilar: "EL ECOSISTEMA", rol: "Validación", contenido: "Reseñas", formatos: "Quotes", dias: "Miércoles, Viernes, Sábado", objetivo: "Reconocimiento" },
+          { pilar: "LA TRINCHERA", rol: "Conexión", contenido: "Historia personal", formatos: "Post escritos", dias: "Martes, Jueves, Sábado", objetivo: "Autoridad" },
+          { pilar: "LA TRINCHERA", rol: "Conexión", contenido: "Opiniones / Aprendizajes", formatos: "Post escritos", dias: "Lunes, Martes, Miércoles, Domingo", objetivo: "Autoridad" },
+        ];
+
+        // --- COMPONENTS ---
+        
+        const Section = ({ children, id, className = "", noPadding = false }) => {
+          const ref = useRef(null);
+          const [isVisible, setIsVisible] = useState(false);
+
+          useEffect(() => {
+            const observer = new IntersectionObserver(
+              ([entry]) => {
+                if (entry.isIntersecting) {
+                  setIsVisible(true);
+                }
+              },
+              { threshold: 0.1 }
+            );
+
+            if (ref.current) {
+              observer.observe(ref.current);
+            }
+
+            return () => {
+              if (ref.current) {
+                observer.unobserve(ref.current);
+              }
+            };
+          }, []);
+
+          return (
+            <section 
+              id={id}
+              ref={ref}
+              className={`min-h-screen flex flex-col justify-center relative overflow-hidden ${noPadding ? '' : 'py-20 px-6 md:px-12'} ${className}`}
+            >
+              <div 
+                className={`transition-all duration-1000 ease-out transform ${
+                  isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+                }`}
+              >
+                {children}
+              </div>
+            </section>
+          );
+        };
+
+        const Typewriter = ({ text, speed = 30 }) => {
+          const [displayedText, setDisplayedText] = useState('');
+          const [hasStarted, setHasStarted] = useState(false);
+          const ref = useRef(null);
+
+          useEffect(() => {
+            const observer = new IntersectionObserver(
+              ([entry]) => {
+                if (entry.isIntersecting) {
+                  setHasStarted(true);
+                }
+              },
+              { threshold: 0.1 }
+            );
+
+            if (ref.current) {
+              observer.observe(ref.current);
+            }
+
+            return () => {
+              if (ref.current) observer.unobserve(ref.current);
+            };
+          }, []);
+
+          useEffect(() => {
+            if (!hasStarted) return;
+            
+            let i = 0;
+            const timer = setInterval(() => {
+              if (i < text.length) {
+                setDisplayedText((prev) => text.substring(0, i + 1));
+                i++;
+              } else {
+                clearInterval(timer);
+              }
+            }, speed);
+
+            return () => clearInterval(timer);
+          }, [hasStarted, text, speed]);
+
+          return <span ref={ref}>{displayedText}<span className="animate-pulse">|</span></span>;
+        };
+
+        const DonutChart = ({ hoveredIndex, setHoveredIndex }) => {
+          const radius = 80;
+          const circumference = 2 * Math.PI * radius;
+          // Distribution: 35% (Eco), 35% (RevOps), 30% (Trinchera)
+          const segments = [
+            { percent: 35, color: 'text-brand-green', label: 'El Ecosistema' },
+            { percent: 35, color: 'text-emerald-800', label: 'Revenue Ops' },
+            { percent: 30, color: 'text-zinc-600', label: 'La Trinchera' },
+          ];
+
+          let cumulativePercent = 0;
+
+          return (
+            <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto">
+              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 200 200">
+                {segments.map((segment, index) => {
+                  const offset = circumference - (segment.percent / 100) * circumference;
+                  const rotate = (cumulativePercent / 100) * 360;
+                  cumulativePercent += segment.percent;
+                  
+                  const isHovered = hoveredIndex === index;
+                  
+                  return (
+                    <circle
+                      key={index}
+                      cx="100"
+                      cy="100"
+                      r={radius}
+                      fill="transparent"
+                      stroke="currentColor"
+                      strokeWidth={isHovered ? "30" : "25"}
+                      strokeDasharray={circumference}
+                      strokeDashoffset={offset}
+                      className={`${segment.color} transition-all duration-300 ease-out cursor-pointer hover:opacity-100 ${hoveredIndex !== null && !isHovered ? 'opacity-30' : 'opacity-100'}`}
+                      style={{ 
+                        transformOrigin: 'center',
+                        transform: `rotate(${rotate - (segment.percent / 100) * 360}deg)`,
+                        strokeDashoffset: circumference - ((segment.percent) / 100) * circumference
+                      }}
+                      onMouseEnter={() => setHoveredIndex(index)}
+                      onMouseLeave={() => setHoveredIndex(null)}
+                    />
+                  );
+                })}
+              </svg>
+              {/* Centro del Donut */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full pointer-events-none">
+                <span className="text-3xl font-bold text-white transition-all duration-300">
+                    {hoveredIndex !== null ? `${segments[hoveredIndex].percent}%` : "100%"}
+                </span>
+                <span className="text-xs text-zinc-500 uppercase tracking-widest">
+                    {hoveredIndex !== null ? segments[hoveredIndex].label : "Estrategia"}
+                </span>
+              </div>
+            </div>
+          );
+        };
+
+        const DayBadge = ({ day }) => {
+          let colorClass = "bg-zinc-800 text-zinc-300 border-zinc-700";
+          
+          if (day.includes("Lunes")) colorClass = "bg-slate-800 text-slate-300 border-slate-700";
+          else if (day.includes("Martes")) colorClass = "bg-emerald-900/40 text-emerald-300 border-emerald-800";
+          else if (day.includes("Miércoles")) colorClass = "bg-blue-900/40 text-blue-300 border-blue-800";
+          else if (day.includes("Jueves")) colorClass = "bg-teal-900/40 text-teal-300 border-teal-800";
+          else if (day.includes("Viernes")) colorClass = "bg-purple-900/40 text-purple-300 border-purple-800";
+          else if (day.includes("Sábado")) colorClass = "bg-zinc-800 text-zinc-300 border-zinc-700";
+          else if (day.includes("Domingo")) colorClass = "bg-yellow-900/20 text-yellow-300 border-yellow-800/50";
+
+          return (
+            <span className={`px-2 py-0.5 text-xs rounded border ${colorClass} inline-block mr-1 mb-1`}>
+              {day.trim()}
+            </span>
+          );
+        };
+
+        const App = () => {
+          const [activePillar, setActivePillar] = useState(0);
+          const [comparisonMode, setComparisonMode] = useState('no');
+          const [hoveredChartIndex, setHoveredChartIndex] = useState(null);
+
+          const scrollTo = (id) => {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+          };
+
+          return (
+            <div className="bg-brand-black text-zinc-300 font-sans selection:bg-brand-green selection:text-brand-black overflow-x-hidden">
+              
+              {/* Dynamic Background Elements */}
+              <div className="fixed inset-0 z-0 pointer-events-none">
+                <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-green/5 rounded-full blur-[120px] animate-pulse-slow"></div>
+                <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-emerald-900/10 rounded-full blur-[150px]"></div>
+              </div>
+
+              {/* Navigation Dots */}
+              <nav className="fixed right-6 top-1/2 transform -translate-y-1/2 z-50 hidden md:flex flex-col gap-4">
+                {['inicio', 'proposito', 'esencia', 'comparativa', 'pilares', 'tabla', 'distribucion', 'manifiesto', 'claims'].map((item) => (
+                  <button 
+                    key={item} 
+                    onClick={() => scrollTo(item)}
+                    className="w-2 h-2 rounded-full bg-zinc-700 hover:bg-brand-green transition-colors"
+                    aria-label={`Go to ${item}`}
+                  />
+                ))}
+              </nav>
+
+              {/* 1. APERTURA */}
+              <Section id="inicio" className="text-center relative">
+                <div className="z-10 flex flex-col items-center">
+                  <div className="mb-6 p-2 rounded-full border border-zinc-800 bg-zinc-900/50 backdrop-blur-sm">
+                    <span className="px-4 py-1 text-xs font-semibold tracking-widest text-brand-green uppercase">Identidad Narrativa</span>
+                  </div>
+                  <h1 className="text-6xl md:text-8xl font-bold tracking-tight mb-6 text-white">
+                    ANDRÉS <span className="text-brand-green">NÁJERA</span>
+                  </h1>
+                  <p className="text-xl md:text-2xl text-zinc-400 max-w-2xl mx-auto leading-relaxed">
+                    Transformando el caos comercial de las startups B2B en LatAm.
+                  </p>
+                  <div className="mt-16 animate-float cursor-pointer" onClick={() => scrollTo('proposito')}>
+                    <ArrowDown className="w-8 h-8 text-zinc-500" />
+                  </div>
+                </div>
+              </Section>
+
+              {/* 2. PROPÓSITO */}
+              <Section id="proposito">
+                <div className="glass-panel p-8 md:p-16 rounded-3xl max-w-5xl mx-auto relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-64 h-64 bg-brand-green/10 rounded-full blur-[80px] group-hover:bg-brand-green/20 transition-all duration-700"></div>
+                  
+                  <h2 className="text-sm font-bold text-brand-green tracking-widest mb-8 uppercase flex items-center gap-2">
+                    <Target className="w-4 h-4" /> Propósito
+                  </h2>
+                  
+                  <p className="text-2xl md:text-4xl font-light leading-tight text-white mb-12">
+                    Elevar el estándar comercial de las startups B2B en LatAm transformando el <span className="text-zinc-500 line-through decoration-zinc-500">caos operativo</span> en <span className="text-brand-green font-semibold">sistemas de ejecución quirúrgica</span>.
+                  </p>
+
+                  <div className="grid md:grid-cols-2 gap-12 border-t border-zinc-800 pt-12">
+                    <div>
+                      <p className="text-zinc-400 leading-relaxed mb-6">
+                        No se presenta como un consultor de documentos; es un estratega que entra a la trinchera para asegurar que las ventas escalen de manera predecible sin quemar capital innecesario.
+                      </p>
+                    </div>
+                    <div className="relative pl-6 border-l-2 border-brand-green">
+                      <p className="text-xl italic text-white">
+                        "Mi misión es que cada founder en LatAm tenga un sistema comercial tan sólido que su éxito no dependa de la suerte, sino de la ejecución."
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Section>
+
+              {/* 3. ESENCIA OPERATIVA */}
+              <Section id="esencia">
+                <div className="max-w-6xl mx-auto w-full">
+                  <h2 className="text-4xl md:text-5xl font-bold mb-16 text-center text-white">Esencia <span className="text-brand-green">Operativa</span></h2>
+                  
+                  <div className="grid lg:grid-cols-3 gap-8">
+                    {/* Personality */}
+                    <div className="space-y-6">
+                      <h3 className="text-xl font-bold text-white border-b border-zinc-800 pb-4">Personalidad de Marca</h3>
+                      {ESSENCE.personality.map((item, idx) => (
+                        <div key={idx} className="glass-card p-6 rounded-xl hover:-translate-y-1">
+                          <h4 className="text-brand-green font-bold mb-2">{item.title}</h4>
+                          <p className="text-sm text-zinc-400">{item.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Voice */}
+                    <div className="space-y-6">
+                      <h3 className="text-xl font-bold text-white border-b border-zinc-800 pb-4">Voz y Tono</h3>
+                      {ESSENCE.voice.map((item, idx) => (
+                        <div key={idx} className="glass-card p-6 rounded-xl hover:-translate-y-1">
+                          <h4 className="text-white font-bold mb-2">{item.title}</h4>
+                          <p className="text-sm text-zinc-400">{item.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Differentiator */}
+                    <div className="space-y-6">
+                      <h3 className="text-xl font-bold text-white border-b border-zinc-800 pb-4">Atributo Diferenciador</h3>
+                      <div className="glass-card p-8 rounded-xl h-full flex flex-col justify-center border-brand-green/30 relative overflow-hidden">
+                        <div className="absolute inset-0 bg-gradient-to-br from-brand-green/5 to-transparent pointer-events-none"></div>
+                        <div className="relative z-10">
+                          <Shield className="w-12 h-12 text-brand-green mb-6" />
+                          <h4 className="text-2xl font-bold text-white mb-4">Validación de Resultados</h4>
+                          <p className="text-zinc-300 leading-relaxed">
+                            {ESSENCE.differentiator}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Section>
+
+              {/* 4. SÍ ES vs NO ES */}
+              <Section id="comparativa">
+                <div className="max-w-5xl mx-auto w-full">
+                  <div className="text-center mb-12">
+                    <h2 className="text-4xl font-bold text-white mb-2">Andrés Nájera</h2>
+                    <p className="text-zinc-500">¿Qué define su esencia?</p>
+                    
+                    {/* Mobile Toggle */}
+                    <div className="flex justify-center mt-8 md:hidden">
+                      <div className="bg-zinc-900 p-1 rounded-full flex">
+                        <button 
+                          onClick={() => setComparisonMode('no')}
+                          className={`px-6 py-2 rounded-full text-sm font-bold transition-all ${comparisonMode === 'no' ? 'bg-zinc-800 text-red-400' : 'text-zinc-500'}`}
+                        >
+                          LO QUE NO ES
+                        </button>
+                        <button 
+                          onClick={() => setComparisonMode('si')}
+                          className={`px-6 py-2 rounded-full text-sm font-bold transition-all ${comparisonMode === 'si' ? 'bg-brand-green text-black' : 'text-zinc-500'}`}
+                        >
+                          LO QUE SÍ ES
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="hidden md:grid md:grid-cols-2 gap-0 border border-zinc-800 rounded-3xl overflow-hidden">
+                    {/* NO Column */}
+                    <div className="bg-zinc-900/50 p-10 border-r border-zinc-800 backdrop-blur-sm">
+                      <h3 className="text-red-400 font-bold text-2xl mb-8 flex items-center gap-3">
+                        <XCircle /> NO ES
+                      </h3>
+                      <div className="space-y-8">
+                        {COMPARISON.map((item, idx) => (
+                          <div key={idx} className="group">
+                             <p className="text-zinc-400 group-hover:text-zinc-200 transition-colors">{item.no}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    {/* YES Column */}
+                    <div className="bg-gradient-to-br from-zinc-900/80 to-emerald-950/20 p-10 backdrop-blur-sm">
+                      <h3 className="text-brand-green font-bold text-2xl mb-8 flex items-center gap-3">
+                        <CheckCircle /> SÍ ES
+                      </h3>
+                      <div className="space-y-8">
+                        {COMPARISON.map((item, idx) => (
+                          <div key={idx} className="group">
+                             <p className="text-white font-medium border-l-2 border-brand-green pl-4 group-hover:border-white transition-all">{item.si}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mobile View */}
+                  <div className="md:hidden min-h-[400px]">
+                    <div className="glass-card p-8 rounded-2xl">
+                       <h3 className={`font-bold text-2xl mb-6 flex items-center gap-3 ${comparisonMode === 'no' ? 'text-red-400' : 'text-brand-green'}`}>
+                        {comparisonMode === 'no' ? <><XCircle /> NO ES</> : <><CheckCircle /> SÍ ES</>}
+                       </h3>
+                       <div className="space-y-6">
+                         {COMPARISON.map((item, idx) => (
+                           <p key={idx} className={comparisonMode === 'no' ? 'text-zinc-400' : 'text-white font-medium border-l-2 border-brand-green pl-4'}>
+                             {comparisonMode === 'no' ? item.no : item.si}
+                           </p>
+                         ))}
+                       </div>
+                    </div>
+                  </div>
+                </div>
+              </Section>
+
+              {/* 5. PILARES DE COMUNICACIÓN */}
+              <Section id="pilares">
+                <div className="max-w-6xl mx-auto w-full">
+                   <div className="flex flex-col md:flex-row gap-8 md:items-end mb-12">
+                     <div className="flex-1">
+                       <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">Pilares de <span className="text-brand-green">Comunicación</span></h2>
+                       <p className="text-zinc-400">Los 3 ejes estratégicos sobre los que se construye la autoridad.</p>
+                     </div>
+                     
+                     {/* Tabs */}
+                     <div className="flex gap-2 bg-zinc-900/80 p-1.5 rounded-lg backdrop-blur-sm overflow-x-auto">
+                       {COMM_PILLARS.map((pillar, idx) => (
+                         <button
+                           key={idx}
+                           onClick={() => setActivePillar(idx)}
+                           className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap ${
+                             activePillar === idx ? 'bg-brand-green text-black shadow-lg shadow-emerald-500/20' : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                           }`}
+                         >
+                           {pillar.title}
+                         </button>
+                       ))}
+                     </div>
+                   </div>
+
+                   <div className="glass-panel rounded-3xl p-8 md:p-12 relative overflow-hidden min-h-[400px] flex items-center">
+                      <div className="absolute top-0 right-0 p-32 bg-brand-green/5 rounded-full blur-[100px]"></div>
+                      
+                      <div className="relative z-10 w-full grid md:grid-cols-2 gap-12 animate-fade-in">
+                        <div>
+                           <h3 className="text-3xl font-bold text-white mb-1">{COMM_PILLARS[activePillar].title}</h3>
+                           <span className="text-brand-green font-mono text-sm tracking-widest mb-8 block">{COMM_PILLARS[activePillar].subtitle}</span>
+                           
+                           <div className="mb-8">
+                             <h4 className="text-zinc-500 text-xs uppercase tracking-widest mb-2">Qué comunicamos</h4>
+                             <p className="text-xl text-zinc-100">{COMM_PILLARS[activePillar].que}</p>
+                           </div>
+                        </div>
+
+                        <div className="space-y-8 flex flex-col justify-center">
+                          <div>
+                            <h4 className="text-zinc-500 text-xs uppercase tracking-widest mb-2">Por qué existe</h4>
+                            <p className="text-zinc-300">{COMM_PILLARS[activePillar].porque}</p>
+                          </div>
+                          <div>
+                            <h4 className="text-zinc-500 text-xs uppercase tracking-widest mb-2">Keywords</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {COMM_PILLARS[activePillar].keywords.split(', ').map((kw, i) => (
+                                <span key={i} className="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-brand-green">
+                                  {kw}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                   </div>
+                </div>
+              </Section>
+
+              {/* 9 (MOVED UP). FORMATOS (TABLA DE CONTENIDO) */}
+              <Section id="tabla">
+                 <div className="max-w-7xl mx-auto w-full">
+                    <h2 className="text-3xl font-bold text-white mb-8 flex items-center gap-3">
+                      <Terminal className="text-brand-green" /> Formatos
+                    </h2>
+                    
+                    <div className="glass-panel rounded-xl overflow-hidden overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-zinc-700 bg-zinc-900/80">
+                            <th className="p-4 text-xs font-bold text-zinc-500 uppercase tracking-wider">Pilar</th>
+                            <th className="p-4 text-xs font-bold text-zinc-500 uppercase tracking-wider">Rol</th>
+                            <th className="p-4 text-xs font-bold text-zinc-500 uppercase tracking-wider">Contenido</th>
+                            <th className="p-4 text-xs font-bold text-zinc-500 uppercase tracking-wider">Formatos</th>
+                            <th className="p-4 text-xs font-bold text-zinc-500 uppercase tracking-wider">Días</th>
+                            <th className="p-4 text-xs font-bold text-zinc-500 uppercase tracking-wider text-right">Objetivo</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800">
+                          {CONTENT_TABLE.map((row, i) => (
+                            <tr key={i} className="hover:bg-white/5 transition-colors">
+                              <td className="p-4 text-sm font-bold text-brand-green">{row.pilar}</td>
+                              <td className="p-4 text-sm text-zinc-300">{row.rol}</td>
+                              <td className="p-4 text-sm text-zinc-300">{row.contenido}</td>
+                              <td className="p-4 text-sm text-zinc-400 italic">{row.formatos}</td>
+                              <td className="p-4">
+                                <div className="flex flex-wrap gap-1">
+                                  {row.dias.split(',').map((day, idx) => (
+                                    <DayBadge key={idx} day={day} />
+                                  ))}
+                                </div>
+                              </td>
+                              <td className="p-4 text-sm font-semibold text-white text-right">{row.objetivo}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="mt-4 text-sm text-zinc-500 italic text-right">* Se publicarán 3 contenidos por día</p>
+                 </div>
+              </Section>
+
+              {/* 6. DISTRIBUCIÓN */}
+              <Section id="distribucion">
+                <div className="max-w-6xl mx-auto w-full">
+                  <h2 className="text-3xl font-bold text-white mb-16 text-center">Distribución Estratégica</h2>
+                  
+                  <div className="grid md:grid-cols-2 gap-16 items-center">
+                    {/* Left: Chart */}
+                    <div className="flex justify-center">
+                      <DonutChart hoveredIndex={hoveredChartIndex} setHoveredIndex={setHoveredChartIndex} />
+                    </div>
+
+                    {/* Right: Legend & Details */}
+                    <div className="space-y-8">
+                      {DISTRIBUTION.map((item, idx) => {
+                        // Determine color class based on index manually to match chart
+                        const colorClass = idx === 0 ? 'text-brand-green' : idx === 1 ? 'text-emerald-800' : 'text-zinc-600';
+                        const bgClass = idx === 0 ? 'bg-brand-green' : idx === 1 ? 'bg-emerald-800' : 'bg-zinc-600';
+                        const isHovered = hoveredChartIndex === idx;
+
+                        return (
+                          <div 
+                            key={idx} 
+                            className={`relative pl-6 border-l-2 transition-all duration-300 cursor-pointer group ${isHovered ? 'border-brand-green opacity-100 scale-105' : 'border-zinc-800 opacity-70 hover:opacity-100'}`}
+                            onMouseEnter={() => setHoveredChartIndex(idx)}
+                            onMouseLeave={() => setHoveredChartIndex(null)}
+                          >
+                             <div className="flex items-center gap-3 mb-2">
+                               <div className={`w-3 h-3 rounded-full ${bgClass} transition-transform ${isHovered ? 'scale-125' : ''}`}></div>
+                               <h3 className={`text-xl font-bold ${colorClass} transition-all`}>{item.title} <span className="text-white text-sm font-normal opacity-60">({item.percentage}%)</span></h3>
+                             </div>
+                             <p className={`text-sm text-zinc-400 transition-colors ${isHovered ? 'text-zinc-200' : ''}`}>
+                               {item.reason}
+                             </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </Section>
+
+              {/* 7. MANIFIESTO */}
+              <Section id="manifiesto" className="bg-black text-center" noPadding>
+                <div className="max-w-5xl mx-auto px-6 py-32 relative">
+                  <Layers className="w-24 h-24 text-zinc-800 absolute top-10 left-10 opacity-20" />
+                  
+                  <h2 className="text-brand-green text-sm tracking-[0.3em] uppercase mb-12">Manifiesto</h2>
+                  
+                  <div className="min-h-[200px] flex items-center justify-center">
+                    <p className="text-2xl md:text-4xl md:leading-normal font-medium text-zinc-200">
+                      <Typewriter 
+                        text='"Vender es el skill más infravalorado, pero el único que salva startups. He hecho más de 100 llamadas al día, he visto el caos de cerca y he ayudado a construir unicornios desde el primer empleado comercial.' 
+                        speed={15}
+                      />
+                    </p>
+                  </div>
+                  
+                  <div className="my-12 h-px w-24 bg-brand-green mx-auto"></div>
+                  <p className="text-3xl md:text-5xl font-bold text-white leading-tight">
+                    No creo en la suerte. Creo en los sistemas repetibles.
+                  </p>
+                  <div className="mt-12 p-8 border border-zinc-800 bg-zinc-900/30 backdrop-blur-sm inline-block rounded-xl">
+                     <p className="text-xl text-zinc-300">
+                       "Aquí no vengo a teorizar. Vengo a operar contigo. Sin quemar capital. Sin excusas. Solo ejecución quirúrgica."
+                     </p>
+                  </div>
+                </div>
+              </Section>
+
+              {/* 8. CLAIMS */}
+              <Section id="claims">
+                <div className="max-w-7xl mx-auto w-full">
+                   <h2 className="text-4xl font-bold text-white mb-16 text-center">Mensajes Clave de <span className="text-brand-green">Industria</span></h2>
+                   
+                   <div className="grid md:grid-cols-2 gap-12">
+                     {/* Authority */}
+                     <div>
+                       <div className="flex items-center gap-3 mb-8">
+                         <div className="p-2 bg-zinc-800 rounded-lg">
+                            <Shield className="w-6 h-6 text-white" />
+                         </div>
+                         <h3 className="text-2xl font-bold text-white">Autoridad y Resultados</h3>
+                       </div>
+                       <div className="grid gap-4">
+                         {CLAIMS_AUTHORITY.map((claim, i) => (
+                           <div key={i} className="glass-card p-6 rounded-lg border-l-4 border-l-zinc-600 hover:border-l-white transition-all">
+                             <p className="text-zinc-300 font-medium">{claim}</p>
+                           </div>
+                         ))}
+                       </div>
+                     </div>
+
+                     {/* Positioning */}
+                     <div>
+                       <div className="flex items-center gap-3 mb-8">
+                         <div className="p-2 bg-zinc-800 rounded-lg">
+                            <Zap className="w-6 h-6 text-brand-green" />
+                         </div>
+                         <h3 className="text-2xl font-bold text-white">Posicionamiento</h3>
+                       </div>
+                       <div className="grid gap-4">
+                         {CLAIMS_POSITIONING.map((claim, i) => (
+                           <div key={i} className="glass-card p-6 rounded-lg border-l-4 border-l-emerald-900 hover:border-l-brand-green transition-all">
+                             <p className="text-zinc-300 font-medium">{claim}</p>
+                           </div>
+                         ))}
+                       </div>
+                     </div>
+                   </div>
+                </div>
+              </Section>
+
+              {/* 10. CIERRE */}
+              <Section id="cierre" className="text-center">
+                <div className="max-w-3xl mx-auto">
+                  <div className="mb-8 flex justify-center">
+                     <BarChart2 className="w-16 h-16 text-brand-green animate-bounce" />
+                  </div>
+                  <h2 className="text-5xl font-bold text-white mb-6">Ejecución Probada.</h2>
+                  <p className="text-xl text-zinc-400 mb-12">
+                    El sistema comercial que tu startup necesita para dejar de depender de la suerte.
+                  </p>
+                  {/* Button removed as requested */}
+                  
+                  <div className="mt-24 pt-8 border-t border-zinc-900 text-zinc-600 text-sm">
+                    &copy; {new Date().getFullYear()} Andrés Nájera. Revenue Operator.
+                  </div>
+                </div>
+              </Section>
+            </div>
+          );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
